@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>E-Presensi & Administrasi Guru</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
+
+    <!-- Lucide Icons untuk Tampilan Modern & Profesional -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Pustaka Ekspor Excel & PDF -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- Toast Notification Modern -->
+    <div id="toast" class="fixed top-4 right-4 left-4 sm:left-auto z-50 hidden sm:max-w-sm rounded-2xl px-4 py-3.5 text-sm font-medium shadow-xl backdrop-blur-md transition-all flex items-center gap-3 border"></div>
+
+    <!-- Modal Container Modern -->
+    <div id="modal-backdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 backdrop-blur-sm transition-opacity">
+        <div id="modal-box" class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden animate-page">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-4">
+                <h3 id="modal-title" class="font-display text-base font-bold text-slate-900 dark:text-white">Modal</h3>
+                <button type="button" onclick="closeModal()" class="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 max-h-[82vh] overflow-y-auto scrollbar-thin"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         HALAMAN LOGIN MODERN
+         ========================================================================= -->
+    <div id="login-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-blue-50/90 via-slate-50 to-indigo-100/80 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 bg-grid-pattern relative overflow-hidden">
+        <!-- Dekorasi Cahaya Latar -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-blue-500/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl"></div>
+
+        <div class="w-full max-w-md rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-white/60 dark:border-slate-800 shadow-2xl p-6 sm:p-8 space-y-6 relative z-10 animate-page">
+            <!-- Top Bar Login -->
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    Portal Terpadu
+                </span>
+                <button type="button" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs">
+                    <i data-lucide="moon" class="w-3.5 h-3.5 theme-icon"></i>
+                    <span class="theme-label">Mode Gelap</span>
+                </button>
+            </div>
+
+            <!-- Identitas Sekolah -->
+            <div class="text-center space-y-3 pt-1">
+                <div class="relative inline-block">
+                    <img id="login-school-logo" src="https://placehold.co/96x96/2563eb/ffffff?text=LOGO" alt="Logo Sekolah" class="w-20 h-20 mx-auto rounded-2xl object-cover border-2 border-white dark:border-slate-700 shadow-lg" />
+                    <span class="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm ring-2 ring-white dark:ring-slate-900">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    </span>
+                </div>
+                <div>
+                    <h1 id="login-school-name" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">SMA Negeri 1 Nusantara</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Sistem Absensi GPS, Jurnal Mengajar & Administrasi</p>
+                </div>
+            </div>
+
+            <!-- Form Login -->
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wide mb-1.5 text-slate-600 dark:text-slate-300">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <input id="login-username" type="text" required placeholder="Masukkan username Anda" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 pl-10 pr-4 py-3 text-sm focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wide mb-1.5 text-slate-600 dark:text-slate-300">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </span>
+                        <input id="login-password" type="password" required placeholder="Masukkan password Anda" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 pl-10 pr-11 py-3 text-sm focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+                        <button type="button" onclick="toggleLoginPassword()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <i id="login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3.5 text-sm shadow-lg shadow-blue-600/25 active:scale-[0.99] transition">
+                    <span>Masuk ke Aplikasi</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         APP SHELL (RESPONSIF LAPTOP SIDEBAR + MOBILE BOTTOM NAV)
+         ========================================================================= -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs lg:hidden transition-opacity"></div>
+
+        <!-- Sidebar (Drawer di HP, Permanen di Laptop) -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 inset-y-0 left-0 z-40 w-72 lg:w-68 -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col h-screen">
+            <!-- Brand Sekolah -->
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="sidebar-school-logo" src="https://placehold.co/64x64/2563eb/ffffff?text=LOGO" alt="Logo" class="w-11 h-11 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-xs shrink-0" />
+                    <div class="min-w-0">
+                        <div id="sidebar-school-name" class="font-display text-sm font-extrabold text-slate-900 dark:text-white truncate">SMA Negeri 1 Nusantara</div>
+                        <div id="sidebar-role-badge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-0.5">
+                            Portal Terpadu
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleSidebar(false)" class="lg:hidden rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav id="sidebar-nav" class="flex-1 p-3.5 space-y-1 overflow-y-auto scrollbar-thin text-sm"></nav>
+
+            <!-- Tombol Keluar -->
+            <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/50 dark:hover:bg-rose-950/80 dark:text-rose-400 py-3 text-xs font-bold transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Keluar Aplikasi</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Kolom Utama -->
+        <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
+            <!-- Top Header Bar -->
+            <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-lg border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" onclick="toggleSidebar()" class="lg:hidden rounded-xl p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="header-page-title" class="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">Beranda</h2>
+                        <p id="header-live-clock" class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Memuat waktu...</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <!-- Toggle Tema -->
+                    <button type="button" onclick="toggleTheme()" title="Ganti Tema" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                        <i data-lucide="moon" class="w-4 h-4 theme-icon text-slate-600 dark:text-amber-400"></i>
+                        <span class="theme-label hidden md:inline">Mode Gelap</span>
+                    </button>
+
+                    <!-- Profil User -->
+                    <div class="flex items-center gap-2.5 pl-2.5 border-l border-slate-200 dark:border-slate-800">
+                        <img id="header-user-avatar" src="https://placehold.co/64x64/2563eb/ffffff?text=U" alt="Avatar" class="w-9 h-9 rounded-full object-cover border-2 border-blue-500/30" />
+                        <div class="hidden sm:block text-left">
+                            <div id="header-user-name" class="text-xs font-bold text-slate-800 dark:text-slate-100 max-w-[140px] truncate">Pengguna</div>
+                            <div id="header-user-sub" class="text-[10px] text-slate-500 truncate">Aktif</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Konten Utama -->
+            <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6"></main>
+        </div>
+
+        <!-- Bottom Navigation Khusus Mobile (HP) -->
+        <nav id="mobile-bottom-nav" class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around shadow-lg"></nav>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
